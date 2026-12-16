@@ -18,6 +18,19 @@ import {
 
 const CATEGORIES = ['All', 'Source Control', 'Deployment', 'Cloud', 'Notifications']
 
+const providerIconModules = import.meta.glob('../assets/integrations/*.svg', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+})
+
+const providerIcons = Object.fromEntries(
+  Object.entries(providerIconModules).map(([file, url]) => [
+    file.slice(file.lastIndexOf('/') + 1).replace(/\.svg$/, ''),
+    url,
+  ])
+)
+
 const providerConfigFields = {
   gitlab: [{ key: 'apiUrl', label: 'GitLab API URL', optional: true, placeholder: 'https://gitlab.com' }],
   'gitlab-self-managed': [{ key: 'apiUrl', label: 'GitLab instance URL', required: true, placeholder: 'https://gitlab.example.com' }],
@@ -39,12 +52,12 @@ const jobStatusStyles = {
 }
 
 const toolingIntegrations = [
-  { id: 'sdk-java', name: 'Java SDK', description: 'Use CryptEnv in Spring Boot, Quarkus, or any JVM app.', icon: Code2, category: 'SDK', docs: 'https://github.com/maheshshinde9100/CryptEnv/tree/main/cryptenv-sdk' },
+  { id: 'sdk-java', name: 'Java SDK', description: 'Use CryptEnv in Spring Boot, Quarkus, or any JVM app.', icon: Code2, iconId: 'java', category: 'SDK', docs: 'https://github.com/maheshshinde9100/CryptEnv/tree/main/cryptenv-sdk' },
   { id: 'cli', name: 'CLI Tool', description: 'Command-line interface for secret management and runtime injection.', icon: Terminal, category: 'CLI', docs: 'https://github.com/maheshshinde9100/CryptEnv/tree/main/cryptenv-cli' },
   { id: 'rest-api', name: 'REST API', description: 'Direct HTTP API access with JWT or API key authentication.', icon: Globe, category: 'API', docs: 'https://cryptenv-backend.onrender.com/swagger-ui.html' },
-  { id: 'docker', name: 'Docker / Compose', description: 'Pull secrets at container startup via the CLI run command.', icon: Package, category: 'Container', docs: 'https://github.com/maheshshinde9100/CryptEnv' },
+  { id: 'docker', name: 'Docker / Compose', description: 'Pull secrets at container startup via the CLI run command.', icon: Package, iconId: 'docker', category: 'Container', docs: 'https://github.com/maheshshinde9100/CryptEnv' },
   { id: 'webhooks', name: 'Webhooks', description: 'Receive real-time notifications when secrets change.', icon: Webhook, category: 'Automation', docs: '#' },
-  { id: 'postgresql', name: 'PostgreSQL', description: 'Built-in PostgreSQL backend with Flyway migrations.', icon: Database, category: 'Database', docs: '#' },
+  { id: 'postgresql', name: 'PostgreSQL', description: 'Built-in PostgreSQL backend with Flyway migrations.', icon: Database, iconId: 'postgresql', category: 'Database', docs: '#' },
 ]
 
 function formatDate(value) {
@@ -158,6 +171,10 @@ export function Integrations() {
   })
 
   const providers = useMemo(() => overview?.providers ?? [], [overview])
+  const providerNames = useMemo(
+    () => Object.fromEntries(providers.map((p) => [p.id, p.name])),
+    [providers]
+  )
   const integrationsByProvider = Object.fromEntries((overview?.integrations || []).map((i) => [i.provider, i]))
   const connectedCount = providers.filter((p) => p.connected).length
   const connectEntry = providers.find((p) => p.id === connectProvider)
@@ -364,8 +381,19 @@ export function Integrations() {
                         )}
                       >
                         <div className="flex items-start gap-3">
-                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background text-[11px] font-medium tracking-wide text-ink">
-                            {monogram(provider.name)}
+                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background">
+                            {providerIcons[provider.id] ? (
+                              <img
+                                src={providerIcons[provider.id]}
+                                alt=""
+                                className="h-5 w-5 object-contain"
+                                loading="lazy"
+                              />
+                            ) : (
+                              <span className="text-[11px] font-medium tracking-wide text-ink">
+                                {monogram(provider.name)}
+                              </span>
+                            )}
                           </span>
                           <div className="min-w-0">
                             <h3 className="truncate text-sm font-medium">{provider.name}</h3>
@@ -533,7 +561,19 @@ export function Integrations() {
                 <tbody>
                   {jobs.map((job) => (
                     <tr key={job.id} className="border-b border-border/60 transition-colors last:border-0 hover:bg-white/[0.02]">
-                      <td className="px-4 py-3 font-medium">{job.provider}</td>
+                      <td className="px-4 py-3 font-medium">
+                        <span className="flex items-center gap-2">
+                          {providerIcons[job.provider] && (
+                            <img
+                              src={providerIcons[job.provider]}
+                              alt=""
+                              className="h-4 w-4 shrink-0 object-contain"
+                              loading="lazy"
+                            />
+                          )}
+                          {providerNames[job.provider] || job.provider}
+                        </span>
+                      </td>
                       <td className="px-4 py-3">{job.operation}</td>
                       <td className="px-4 py-3 font-mono text-xs">{job.target || '—'}</td>
                       <td className="px-4 py-3">
@@ -577,7 +617,16 @@ export function Integrations() {
             return (
               <article key={integration.id} className="flex flex-col rounded-lg border border-border p-4">
                 <div className="flex items-center gap-2">
-                  <Icon className="h-4 w-4 text-muted-foreground" />
+                  {integration.iconId && providerIcons[integration.iconId] ? (
+                    <img
+                      src={providerIcons[integration.iconId]}
+                      alt=""
+                      className="h-4 w-4 shrink-0 object-contain"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <Icon className="h-4 w-4 shrink-0 text-muted-foreground" />
+                  )}
                   <h3 className="text-sm font-medium">{integration.name}</h3>
                   <span className="ml-auto text-[11px] text-muted-foreground">{integration.category}</span>
                 </div>
