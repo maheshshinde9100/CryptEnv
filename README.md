@@ -1,75 +1,58 @@
-<div align="center">
-
 # CryptEnv
 
-**Encrypted environment secrets management for local development, CI, and production.**
+**Secrets management for developers — encrypted, versioned, audited, and injected at runtime.**
 
-Secrets are stored as AES-256-GCM ciphertext, isolated by workspace, project, and environment
-(`DEVELOPMENT` / `STAGING` / `PRODUCTION` / custom), and delivered at runtime through the dashboard,
-CLI, VS Code extension, or SDKs. No plaintext `.env` file is ever written to disk.
+CryptEnv is a full-stack secrets platform: a Spring Boot API with envelope encryption and a React dashboard, plus a CLI, a VS Code extension and Node/Java/Python SDKs that fetch and decrypt secrets on demand. Secrets are encrypted with AES-256-GCM, versioned on every change, governed by roles, approvals and JIT grants, and synced to the providers your deployments already use.
 
-[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-8A2BE2)](LICENSE)
-[![npm cryptenv-cli](https://img.shields.io/npm/v/cryptenv-cli?label=cryptenv-cli&color=CB3837&logo=npm)](https://www.npmjs.com/package/cryptenv-cli)
-[![npm cryptenv-sdk](https://img.shields.io/npm/v/cryptenv-sdk?label=cryptenv-sdk&color=CB3837&logo=npm)](https://www.npmjs.com/package/cryptenv-sdk)
-[![Maven Central](https://img.shields.io/maven-central/v/io.github.maheshshinde9100/cryptenv-sdk?label=cryptenv-sdk%20(Java)&color=C71A36&logo=apachemaven)](https://central.sonatype.com/artifact/io.github.maheshshinde9100/cryptenv-sdk)
-[![VS Code Marketplace](https://img.shields.io/badge/VS%20Code-CryptEnv-007ACC?logo=visualstudiocode)](https://marketplace.visualstudio.com/items?itemName=maheshshinde9100.cryptenv)
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+[![npm cryptenv-cli](https://img.shields.io/badge/npm-cryptenv--cli-CB3837?logo=npm)](https://www.npmjs.com/package/cryptenv-cli)
+[![npm cryptenv-sdk](https://img.shields.io/badge/npm-cryptenv--sdk-CB3837?logo=npm)](https://www.npmjs.com/package/cryptenv-sdk)
+[![Maven Central](https://img.shields.io/badge/Maven%20Central-io.github.maheshshinde9100-orange?logo=apache-maven)](https://central.sonatype.com/artifact/com.maheshshinde/cryptenv-sdk)
+[![VS Code Marketplace](https://img.shields.io/badge/VS%20Code-Marketplace-007ACC?logo=visualstudiocode)](https://marketplace.visualstudio.com/)
 
-[Dashboard](https://cryptenv-dashboard.vercel.app/) · [Repository](https://github.com/maheshshinde9100/CryptEnv) · [Report an Issue](https://github.com/maheshshinde9100/CryptEnv/issues)
-
-</div>
-
----
-
-## Preview
-
-<div align="center">
-  <img src="docs/assets/landing-page.png" alt="CryptEnv Dashboard Landing Page" width="850"/>
-  <p><em>CryptEnv Dashboard — landing page</em></p>
-</div>
-
----
+![CryptEnv landing page](docs/assets/landing-page.png)
 
 ## Live Products
 
-| Product | Link | Notes |
-|---|---|---|
-| Dashboard | [cryptenv-dashboard.vercel.app](https://cryptenv-dashboard.vercel.app/) | React vault UI, docs, audit log |
-| API | `https://cryptenv-backend.onrender.com/api` | Spring Boot control plane |
-| CLI (npm) | [npmjs.com/package/cryptenv-cli](https://www.npmjs.com/package/cryptenv-cli) | `npx cryptenv-cli` |
-| Node SDK (npm) | [npmjs.com/package/cryptenv-sdk](https://www.npmjs.com/package/cryptenv-sdk) | Optional client-side decryption |
-| Java SDK (Maven Central) | [central.sonatype.com/artifact/io.github.maheshshinde9100/cryptenv-sdk](https://central.sonatype.com/artifact/io.github.maheshshinde9100/cryptenv-sdk) | `io.github.maheshshinde9100:cryptenv-sdk` |
-| VS Code Extension | [CryptEnv – Secrets Manager](https://marketplace.visualstudio.com/items?itemName=maheshshinde9100.cryptenv) | Secrets Explorer with JWT / API-key auth |
-| Python SDK | [`cryptenv-sdk/python`](cryptenv-sdk/python) | In-repo client, v1.0.0 |
+| Product | Description |
+| --- | --- |
+| **Core API** | Spring Boot 3.2 / Java 17 backend — authentication, encryption, secrets, governance, integrations |
+| **Dashboard** | React 18 + Vite + Tailwind management console |
+| **CLI** | `cryptenv-cli` — login, secret CRUD, runtime injection, scanning and JIT workflows |
+| **VS Code Extension** | Secrets Explorer sidebar + 22 commands |
+| **Node SDK** | `cryptenv-sdk` — runtime secret consumption with client-side decryption |
+| **Java SDK** | `com.maheshshinde:cryptenv-sdk` — Maven Central |
+| **Python SDK** | `cryptenv` — Python 3.9+ |
 
 ---
 
 ## Table of Contents
 
 - [Why CryptEnv](#why-cryptenv)
-- [Capabilities](#capabilities)
+- [Feature Inventory](#feature-inventory)
+  - [Authentication & Account Security](#1-authentication--account-security)
+  - [Workspaces, Projects, Environments & Access Control](#2-workspaces-projects-environments--access-control)
+  - [Encryption & Cryptography](#3-encryption--cryptography)
+  - [Secret Management & Lifecycle](#4-secret-management--lifecycle)
+  - [Governance & Access Requests](#5-governance--access-requests)
+  - [Audit & Compliance](#6-audit--compliance)
+  - [Automation, Webhooks & Notifications](#7-automation-webhooks--notifications)
+  - [Detection, Security Posture & AI Copilot](#8-detection-security-posture--ai-copilot)
+  - [Provider Integrations & Sync](#9-provider-integrations--sync)
+  - [Clients & Surfaces](#10-clients--surfaces)
 - [Architecture](#architecture)
-  - [System context](#system-context)
-  - [Backend modules](#backend-modules)
-  - [Deployment topology](#deployment-topology)
-- [Security model](#security-model)
-  - [Encryption hierarchy](#encryption-hierarchy)
-  - [Ciphertext formats](#ciphertext-formats)
-  - [Authentication and authorization](#authentication-and-authorization)
-  - [Email verification](#email-verification)
-  - [Password reset](#password-reset)
-  - [Google sign-in](#google-sign-in)
-- [Data model](#data-model)
-- [Secret lifecycle](#secret-lifecycle)
-- [Rotation and approvals](#rotation-and-approvals)
-- [Provider integrations and sync](#provider-integrations-and-sync)
-- [Runtime injection](#runtime-injection)
-- [Quick start](#quick-start)
-- [Environment variables](#environment-variables)
-- [Verification email troubleshooting](#verification-email-troubleshooting)
-- [API surface](#api-surface)
-- [Repository layout](#repository-layout)
-- [Build and test](#build-and-test)
+- [Security Model](#security-model)
+- [Secret Lifecycle](#secret-lifecycle)
+- [Rotation & Approvals](#rotation--approvals)
+- [Runtime Injection](#runtime-injection)
+- [Quick Start](#quick-start)
+- [Environment Variables](#environment-variables)
+- [Email Verification, Password Reset & Google Sign-In Troubleshooting](#email-verification-password-reset--google-sign-in-troubleshooting)
+- [API Surface](#api-surface)
+- [Repository Layout](#repository-layout)
+- [Build & Test](#build--test)
 - [Deployment](#deployment)
+- [Known Limitations](#known-limitations)
 - [License](#license)
 - [Developer](#developer)
 
@@ -77,31 +60,165 @@ CLI, VS Code extension, or SDKs. No plaintext `.env` file is ever written to dis
 
 ## Why CryptEnv
 
-Plaintext `.env` files leak through git history, screenshots, CI logs, cached build artifacts, and
-shared machines. Rotating a leaked key is often manual, slow, and untracked.
-
-CryptEnv removes the file from the equation:
-
-- Every value is encrypted at rest with AES-256-GCM before it reaches the database.
-- Access is scoped per workspace, project, and environment — not per repository checkout.
-- Runtime injection puts secrets straight into a child process environment, in memory only.
-- Every read, write, rotation, and permission change lands in an append-only audit trail.
-- Integrations can sync secrets outward to the platforms a team already deploys on.
+- **Zero-trust secret delivery** — values are encrypted at rest with AES-256-GCM under a workspace key envelope, and decrypted by clients on their own machine with the workspace key.
+- **Everything is versioned and audited** — every secret change creates an immutable `SecretVersion` and an `AuditLog` entry; history, diffs and rollback are first-class.
+- **Governance built in** — workspace roles, invitations, approvals with TTL, break-glass JIT requests, periodic access reviews, rotation policies and master key rotation.
+- **Continuous security checks** — drift detection, leak scanning, security incidents, a posture score and an AI security copilot API.
+- **Works where you deploy** — 51 integration providers with a native sync adapter for the major pipelines, plus CLI injection (`cryptenv run`), SDKs and `.env` import/export.
+- **Docker-first** — a single `docker compose up` brings up the API, dashboard, PostgreSQL and MailHog.
 
 ---
 
-## Capabilities
+## Feature Inventory
 
-| Area | What ships today |
-|---|---|
-| **Vault** | Workspaces → projects → environments; typed secrets; versioning; branches; import/export; secret references |
-| **Cryptography** | AES-256-GCM; PBKDF2-HMAC-SHA256 workspace-key derivation (`v2:` format); optional AAD binding; optional envelope encryption of data keys; master-key rotation |
-| **Identity** | Email + password, JWT access/refresh with rotation and reuse detection, TOTP MFA with recovery codes, account lockout, email verification, password reset by emailed code, Google OAuth 2.0 sign-in, OAuth connections, CLI device-code login, WebAuthn credentials |
-| **Access control** | Workspace-scoped roles, invitations, JIT access requests, access reviews, step-up MFA for sensitive actions, scoped API keys and machine identities |
-| **Governance** | Audit log, approval workflows for writes/deletes/rotations, webhooks, notifications, outbox events, SSE stream |
-| **Detection** | Drift detection between vault and synced platforms, leak findings, security incidents, posture score |
-| **Integrations** | 50+ provider catalog (source control, deployment, cloud, notifications) with encrypted tokens, sync jobs, retries, dead-lettering |
-| **Clients** | Dashboard, CLI, VS Code extension, Node / Java / Python SDKs |
+### 1. Authentication & Account Security
+
+| Feature | Details |
+| --- | --- |
+| Email + password registration | Password policy enforced; Argon2id hashing with transparent BCrypt migration for legacy hashes |
+| Email verification | 6-digit codes, stored hashed, 10-minute TTL, 5 attempts; `/api/auth/email-verification/verify`, `/resend`, `/status`; `/verify-email` page in dashboard and CLI |
+| Login & sessions | JWT access token (HS256, default 15 min) + rotating refresh token (7 days) with reuse detection |
+| Token revocation | Per-token `jti` denylist; logout revokes refresh token and access token; password reset revokes all sessions |
+| Password reset | Emailed code → single-use `resetToken` (15 min) → password reset + session revocation |
+| Callback-compatible reset links | Backend builds links from `CRYPTENV_DASHBOARD_URL` (`/forgot-password`) |
+| Multi-factor authentication (TOTP) | Setup/enable/disable with QR provisioning URI, ±1 step verification window, recovery codes, step-up MFA challenge/verify |
+| Account lockout | Locked after 5 failed login attempts |
+| API keys | `ce_live_*` keys, shown once, stored SHA-256 hashed, regenerate endpoint |
+| Google OAuth 2.0 sign-in | Signed HMAC state, authorize/callback endpoints, dashboard callback route, OAuth connections listing |
+| Device-code login | `/request`, `/approve`, `/poll` flow for headless/CLI environments |
+| Rate limiting | Token bucket on all routes and a stricter bucket on `/api/auth/*`; proxy-aware trust setting |
+| Security headers & CORS | Origin allowlist, 32 KB max request header size, forward-header strategy for proxies |
+| Machine foundations | `MachineIdentity`, `WorkloadKey` and `OidcFederatedIdentity` domain models and services (API-only, no dashboard screen yet) |
+
+### 2. Workspaces, Projects, Environments & Access Control
+
+- **Workspaces** — the top-level tenant for secrets, members, integrations and audit.
+- **Workspace membership & roles** — `OWNER`, `ADMIN`, `MEMBER`, `VIEWER` style role model with granular `Permission` entities.
+- **Invitations** — invite by email, accept/decline, expiry handling.
+- **Projects & Environments** — logical grouping of secrets (e.g. `production`, `staging`, `development`) with environment-scoped listing.
+- **Workspace encryption key** — separate key used by clients to decrypt secret payloads (never sent to the server).
+- **JIT access requests** — time-bound, justification-required access grants with approve/deny/list workflows in dashboard and CLI.
+- **Access reviews** — periodic reviews with review items and completion tracking.
+- **Approval requests** — gated actions requiring a second approver, configurable TTL (default 24 h).
+- **Workspace SSE stream** — real-time events for secret changes, approvals and notifications.
+
+### 3. Encryption & Cryptography
+
+- **AES-256-GCM** for secret values, version keys and workspace keys.
+- **Envelope encryption** — workspace master key wraps per-secret data keys; optional envelope encryption mode via `CRYPTENV_ENVELOPE_ENCRYPTION_ENABLED`.
+- **Ciphertext versioning** — `v1:` (single-key) and `v2:` (envelope) formats; legacy plaintext values are upgraded on read/write.
+- **PBKDF2 key derivation** — optional default derivation (`CRYPTENV_USE_PBKDF2`).
+- **Master key rotation** — `MasterKeyRotation` entity and `MasterKeyRotationController` for re-wrapping workspace keys.
+- **Cryptographic randomness** — `SecureRandom` for keys, tokens, codes and API keys.
+- **Constant-time comparisons** — for token/code/hash verification.
+
+### 4. Secret Management & Lifecycle
+
+- **Secret CRUD** — create, read, update, delete with metadata (description, tags, rotation policy, expiry).
+- **Secret versions** — immutable version history (`SecretVersion`) with value preview (masked), rollback to any version.
+- **Secret branching** — draft/branch versions (`SecretBranch`, `SecretBranchVersion`) with branch-scoped edits before promoting.
+- **Secret references** — link secrets between environments/workspaces (`SecretReference`).
+- **Rotation** — manual rotation and policy-driven auto-rotation (`cryptenv rotate`, `cryptenv auto-rotate`), rotation reminders.
+- **Lifecycle states** — active, expiring, expired, revoked with a dedicated lifecycle controller.
+- **Import / export** — `.env` import, export as `.env`, JSON or `docker-compose` environment block (dashboard + CLI).
+- **Bulk scanning** — CLI scan for hardcoded secrets in your repository (`--staged`, `--json`) and git pre-commit hook install.
+- **Censored display** — values are masked in the dashboard and only decrypted client-side when explicitly requested.
+
+### 5. Governance & Access Requests
+
+- **Approval workflows** — request approval for sensitive actions; approve/deny with reason; TTL expiry.
+- **JIT access** — justification-based, expiring access requests (`jit request/approve/deny/ls`).
+- **Access reviews** — create reviews, assign items, record decisions.
+- **Role/permission administration** — members management page in the dashboard, permission-based endpoint guards.
+- **Security incidents** — incident records linked to findings and audit events with status tracking.
+- **Audit trail** — append-only `AuditLog` for auth, secret, workspace, integration and governance actions, filterable by actor, action, resource and time.
+
+### 6. Audit & Compliance
+
+- **Audit log dashboard** (`/audit`) with filters and export-friendly table view.
+- **Event stream** — `DomainEvent` + transactional `OutboxEvent` for reliable side effects.
+- **Activity audit** of OAuth connections, API key regeneration, MFA changes and login history.
+
+### 7. Automation, Webhooks & Notifications
+
+- **Automation rules** — trigger/action rules (`AutomationRule`) with execution history (`AutomationRun`), toggleable via `CRYPTENV_AUTOMATIONS_ENABLED`.
+- **Webhooks** — endpoint management, HMAC-signed deliveries, retry-aware `WebhookDelivery` log, toggleable via `CRYPTENV_WEBHOOKS_ENABLED`.
+- **Notification center** — in-app notifications with read state, preferences per channel, toggleable via `CRYPTENV_NOTIFICATIONS_ENABLED`.
+- **Delivery channels** — Slack, Discord, Discord webhook, Microsoft Teams, Mattermost, PagerDuty, Opsgenie, Telegram and email (SMTP/Brevo/Resend).
+- **Provider sync jobs** — queued sync jobs (`PENDING → RUNNING → SUCCESS / FAILED / DEAD`) with replay and per-provider sync state, visible on the Integrations page.
+
+### 8. Detection, Security Posture & AI Copilot
+
+- **Drift detection** — scheduled scans comparing stored secrets against provider state (`CRYPTENV_DRIFT_CRON`, default `0 30 3 * * *`; staleness `CRYPTENV_DRIFT_STALE_DAYS`, default 30), findings surfaced at `/drift`.
+- **Leak detection** — `LeakFinding` records with severity/status workflow at `/leaks`.
+- **Security incidents** — created from leak/drift signals, tracked at `/incidents`.
+- **Security posture** — aggregate score and recommendations at `/security-health`.
+- **AI security copilot (API-only)** — `POST /api/ai/chat` and `GET /api/ai/status`, backed by a local Ollama instance (`cryptenv.ollama.url`, default `http://localhost:11434`, model `llama2`). There is no dashboard screen for it yet.
+
+### 9. Provider Integrations & Sync
+
+- **51-provider catalog** across Source Control, Deployment, Cloud and Notifications.
+- **6 native push adapters** (`implements SecretProvider`): GitHub Actions, GitLab, GitLab Self-Managed, Bitbucket, Vercel and Cloudflare.
+- **Encrypted token storage** for every other provider — token is encrypted at rest and available to workflows/automation even without a push adapter.
+- **Provider configuration UI** — provider-specific fields for GitLab, GitLab Self-Managed, Vercel, Cloudflare and Kubernetes.
+- **Brand icons** — every provider card, sync job row and tooling card (Java SDK, Docker/Compose, PostgreSQL) shows its brand mark in the dashboard.
+- **Sync jobs** — run syncs, inspect status, replay failed jobs.
+
+Provider catalog by category:
+
+| Category | Providers |
+| --- | --- |
+| **Source Control (6)** | GitHub, GitLab, Bitbucket, Bitbucket Pipelines, GitLab Self-Managed, GitLab Self-Managed (legacy alias) |
+| **Deployment (12)** | Vercel, Netlify, Railway, Fly.io, Render, Heroku, CircleCI, Jenkins, Travis CI, Buildkite, Cloudflare, Kubernetes |
+| **Cloud (24)** | AWS, Google Cloud, Azure, DigitalOcean, Doppler, HashiCorp Vault, Terraform Cloud, Supabase, PlanetScale, Hasura Cloud, Postman, Shopify, Twilio, Linear, Bitwarden, 1Password, Ghost CMS, Appwrite, Firebase, Sentry, Notion, Google Drive, Zapier, Checkly |
+| **Notifications (9)** | Slack, Discord, Discord Webhook, Microsoft Teams, Mattermost, PagerDuty, Opsgenie, Telegram, Email |
+
+### 10. Clients & Surfaces
+
+#### Dashboard pages (React + Vite)
+
+| Area | Routes |
+| --- | --- |
+| Public | `/` (landing), `/login`, `/register`, `/verify-email`, `/forgot-password`, `/auth/google/callback`, `/docs/*` |
+| Core | `/overview`, `/workspace`, `/members`, `/secrets`, `/secrets/new`, `/secrets/:key/edit`, `/secrets/:key/history` |
+| Operations | `/rotation`, `/integrations`, `/drift`, `/security-health`, `/notifications` |
+| Governance | `/access-requests`, `/access-reviews`, `/incidents`, `/leaks`, `/audit` (alias `/audit-logs`) |
+| Account | `/settings`, `/about` |
+
+The dashboard uses a dark theme (#121212 neutral, #1A1A1A surface, #FFFFFF primary, #B7B7B7 secondary, #6D7CFF tertiary, #374151 border, #FF6B6B error), light font weights, tight tracking, 4/8/12 px radii and 53 px white primary buttons.
+
+#### CLI (`cryptenv-cli`)
+
+| Command | Purpose |
+| --- | --- |
+| `init` | Initialize `.cryptenv.json` in the project |
+| `register`, `login`, `verify-email [email]`, `forgot-password [email]`, `logout` | Account & session management |
+| `profile`, `whoami`, `status`, `doctor` | Inspect account, configuration and connectivity |
+| `scan [path]` (`--staged`, `--json`) | Scan files for hardcoded secrets |
+| `install-hook` | Install a git pre-commit hook that runs `scan --staged` |
+| `use`, `envs` | Select and list environments |
+| `secrets ls \| get <key> \| set <key> <value> \| delete <key>` | Secret CRUD |
+| `secrets import <file>`, `secrets export` | `.env` import/export |
+| `secrets versions <key>`, `secrets rollback <key> <version>` | Version history & rollback |
+| `secrets rotate <key>`, `secrets auto-rotate <key>` | Manual and policy rotation |
+| `workspaces ls`, `workspaces create <name>` (alias `ws`) | Workspace management |
+| `project ls`, `project create <name>` | Project management |
+| `jit request <justification>`, `jit approve <id>`, `jit deny <id>`, `jit ls` | Just-in-time access |
+| `run <command...>` | Run a process with secrets injected as environment variables |
+| `completion` | Shell completion |
+
+#### VS Code Extension
+
+- **Secrets Explorer** tree view (`cryptenv-secrets-view`) listing workspaces, environments and secrets with masked values.
+- **Commands** (22): `login`, `register`, `logout`, `profile`, `setApiKey`, `setBaseUrl`, `refreshSecrets`, `createWorkspace`, `deleteWorkspace`, `setEncryptionKey`, `createEnvironment`, `deleteEnvironment`, `addSecret`, `editSecret`, `deleteSecret`, `previewSecret`, `copyValue`, `insertKey`, `insertValue`, `verifyEmail`, `resetPassword`.
+
+#### SDKs
+
+| SDK | Package | API highlights |
+| --- | --- | --- |
+| **Node** | `cryptenv-sdk` | `init`, `refresh`, `refreshEncryptedSecrets`, `get`, `getOrFetch`, `getAll`, `load`, `setSecret`, `deleteSecret`, `listKeys`, `listWorkspaces`, `setActiveWorkspace`, `isInitialized`, `getActiveWorkspace`; config via `CRYPTENV_API_URL`, `CRYPTENV_EMAIL`/`CRYPTENV_PASSWORD`, `CRYPTENV_API_KEY`, `CRYPTENV_TOKEN`, `CRYPTENV_WORKSPACE_ID`, `CRYPTENV_MASTER_KEY` (alias `WORKSPACE_ENCRYPTION_KEY`) or `.cryptenv.json` |
+| **Java** | `com.maheshshinde:cryptenv-sdk` (Maven Central: `io.github.maheshshinde9100:cryptenv-sdk`) | `CryptEnvClient` with `init()`, `get(key)`, `listKeys()`; env-based config |
+| **Python** | `cryptenv` (>= 3.9) | `CryptEnv()` with `init()`, `get()`, `get_all()`, `load(prefix=, overwrite=)`; resolution order explicit options → env vars → `.cryptenv.json` |
 
 ---
 
@@ -111,795 +228,477 @@ CryptEnv removes the file from the equation:
 
 ```mermaid
 flowchart LR
-  subgraph Clients
-    D["Dashboard<br/>React + Vite"]
-    C["CLI<br/>cryptenv-cli"]
-    V["VS Code<br/>extension"]
-    N["Node SDK"]
-    J["Java SDK"]
-    P["Python SDK"]
-    CI["CI / automation"]
-  end
-
-  subgraph Core["cryptenv-core · Spring Boot 3.2"]
-    SEC["Security filter chain<br/>JWT · API key · device code"]
-    RL["Rate limiter"]
-    API["REST controllers"]
-    SVC["Domain services"]
-    CRY["Encryption service<br/>AES-256-GCM"]
-    JOBS["Schedulers<br/>rotation · drift · sync · outbox"]
-  end
-
-  DB[("PostgreSQL 16<br/>ciphertext only")]
-  SMTP["SMTP provider<br/>MailHog locally"]
-  PROV["External providers<br/>GitHub · AWS · Vercel · Slack …"]
-
-  D --> SEC
-  C --> SEC
-  V --> SEC
-  N --> SEC
-  J --> SEC
-  P --> SEC
-  CI --> SEC
-  SEC --> RL --> API --> SVC
-  SVC --> CRY --> DB
-  JOBS --> DB
-  SVC --> SMTP
-  JOBS --> PROV
+    subgraph Clients
+        D[React Dashboard]
+        C[cryptenv-cli]
+        V[VS Code Extension]
+        NS[Node SDK]
+        JS[Java SDK]
+        PS[Python SDK]
+    end
+    subgraph Platform
+        A[CryptEnv Core API]
+        P[(PostgreSQL)]
+        M[SMTP / Brevo / Resend]
+    end
+    subgraph External
+        O[Google OAuth]
+        PR[Provider APIs]
+        AI[Ollama]
+    end
+    Clients -->|HTTPS / JSON / SSE| A
+    D -->|HTTPS| A
+    A --> P
+    A --> M
+    A <--> O
+    A <--> PR
+    A <--> AI
 ```
+
+Clients receive only ciphertext plus the encrypted workspace key; decryption happens client-side with the workspace encryption key.
 
 ### Backend modules
 
 ```mermaid
 flowchart TB
-  subgraph Web
-    AC["AuthController<br/>DeviceCode · OAuth"]
-    SC["SecretController<br/>Versions · Branches · Lifecycle"]
-    WC["WorkspaceController<br/>Projects · Environments · Invitations"]
-    GC["AuditLog · Approval · Jit<br/>AccessReview · Notification · Webhook"]
-    DC["Drift · LeakDetection · Incident<br/>SecurityPosture · Ai"]
-    IC["ProviderIntegrationController"]
-    EC["EmailVerificationController"]
-  end
-
-  subgraph Services
-    AS["AuthenticationService<br/>TokenService · MfaService"]
-    SS["SecretService<br/>SecretVersionService · SecretRotationScheduler"]
-    WS["WorkspaceService<br/>InvitationService · SecurityService"]
-    PS["ProviderSyncService<br/>ProviderSyncWorker · ProviderRegistry"]
-    ES["EmailVerificationService<br/>NotificationService"]
-  end
-
-  subgraph Crypto
-    ENC["EncryptionService"]
-    ENV["EnvelopeEncryptionService"]
-    MK["MasterKeyRotationService"]
-  end
-
-  DB[("PostgreSQL")]
-  MAIL["JavaMailSender<br/>conditional on spring.mail.host"]
-
-  AC --> AS
-  SC --> SS
-  WC --> WS
-  GC --> Services
-  DC --> Services
-  IC --> PS
-  EC --> ES
-  SS --> ENC
-  SS --> ENV
-  MK --> ENC
-  ENC --> DB
-  AS --> DB
-  WS --> DB
-  PS --> DB
-  ES --> MAIL
+    subgraph Security
+        Auth[Auth / JWT / MFA / OAuth / Device Code]
+        RL[Rate Limiter / Security Headers / CORS]
+    end
+    subgraph Core
+        Secret[Secrets / Versions / Branches / References]
+        WS[Workspaces / Members / Invitations / Projects / Environments]
+        Crypto[Crypto / Envelope / Key Rotation]
+    end
+    subgraph Governance
+        Gov[Approvals / JIT / Access Reviews]
+        Aud[Audit / Domain Events / Outbox]
+    end
+    subgraph Operations
+        Auto[Automation / Webhooks / Notifications / SSE]
+        Det[Drift / Leaks / Incidents / Posture / AI]
+        Int[Provider Integrations / Sync Jobs]
+    end
+    Auth --> WS
+    WS --> Secret
+    Secret --> Crypto
+    Secret --> Aud
+    Gov --> Secret
+    Auto --> Aud
+    Det --> Aud
+    Int --> Secret
 ```
+
+Backend controllers: AccessReview, Ai, Approval, AuditLog, Auth, Automation, DeviceCode, Drift, EmailVerification, Environment, Event, GoogleLegacyCallback, Health, Incident, Invitation, Jit, LeakDetection, MasterKeyRotation, Notification, OAuth, Project, ProviderIntegration, Sdk, SecretBranch, Secret, SecretLifecycle, SecretVersion, SecurityPosture, Sse, Webhook, Workspace.
 
 ### Deployment topology
 
 ```mermaid
 flowchart LR
-  subgraph Local["docker compose"]
-    PG[("postgres:16-alpine<br/>cryptenv-postgres")]
-    MH["mailhog<br/>SMTP 1025 · UI 8025"]
-    APP["cryptenv-core :8080"]
-    DASH["dashboard :5173"]
-  end
-
-  subgraph Production
-    RND["Render web service<br/>cryptenv-core"]
-    NEON[("Managed PostgreSQL<br/>Neon")]
-    VERCEL["Vercel<br/>cryptenv-dashboard"]
-    MAILP["Transactional SMTP<br/>provider"]
-  end
-
-  DASH -->|VITE_API_URL| APP
-  APP --> PG
-  APP --> MH
-  APP -->|SPRING_MAIL_*| MAILP
-  VERCEL --> RND
-  RND --> NEON
-  RND -->|SMTP 587 or HTTPS API| MAILP
-  APP -.->|same image| RND
+    U[Browser] -->|HTTPS| V[Vercel Dashboard]
+    V -->|REST + SSE| R[Render Docker Web Service]
+    R --> DB[(Managed PostgreSQL)]
+    R --> MAIL[Brevo / Resend / SMTP]
+    R --> GH[GitHub / GitLab / Bitbucket]
+    R --> VICT[Vercel / Cloudflare APIs]
+    DEV[Developer machines] -->|CLI / VS Code / SDK| R
 ```
 
 ---
 
-## Security model
+## Security Model
 
 ### Encryption hierarchy
 
 ```mermaid
 flowchart TB
-  MK["MASTER_ENCRYPTION_KEY<br/>host environment only"]
-  WK["Workspace encryption key<br/>user-supplied passphrase"]
-  DEK["Data key<br/>optional envelope mode"]
-  CT["Ciphertext in PostgreSQL"]
-
-  MK -->|Base64 · validated at boot| MKOK["AES-256 key material"]
-  WK -->|PBKDF2-HMAC-SHA256<br/>120k iterations · 16-byte salt| KEK["Derived 256-bit key"]
-  MKOK -.->|wraps at rest| WK
-  KEK -->|AES-256-GCM| CT
-  KEK -.->|wraps| DEK
-  DEK -->|AES-256-GCM| CT
+    MK[MASTER_ENCRYPTION_KEY<br/>server-side root key] --> WK[Workspace encryption key<br/>one per workspace]
+    WK --> SK[Per-secret data key<br/>envelope v2]
+    SK --> SV[Secret value<br/>AES-256-GCM]
 ```
 
-- The master key never leaves the host environment. `EnvValidationConfig` fails startup if any of the
-  five required variables is missing, and verifies the master key decodes to at least 32 bytes.
-- Each workspace owns its key. Without that key, ciphertext rows are undecryptable even with direct
-  database access.
-- Rotating the master key does not re-encrypt secrets directly; it re-wraps workspace key material,
-  after which each workspace key must be re-set.
+- The server holds `MASTER_ENCRYPTION_KEY` to wrap workspace keys.
+- The workspace encryption key is delivered to clients wrapped; clients unwrap it locally and decrypt secret values.
+- Passwords: Argon2id (BCrypt verified/migrated). API keys, refresh tokens and verification codes are stored hashed.
 
 ### Ciphertext formats
 
-```mermaid
-flowchart LR
-  subgraph V1["Legacy format"]
-    IV1["IV<br/>12 bytes"] --> C1["ciphertext"] --> T1["tag<br/>16 bytes"]
-  end
-
-  subgraph V2["v2: format"]
-    S2["salt<br/>16 bytes"] --> IV2["IV<br/>12 bytes"] --> C2["ciphertext"] --> T2["tag<br/>16 bytes"]
-  end
-
-  KEY["passphrase + salt"] -->|PBKDF2| K2["256-bit key"]
-  K2 --> V2
-```
-
-`v2:` payloads derive the key per ciphertext, so every value gets unique key material. New writes use
-`v2:` when enabled; readers accept both formats, which keeps the Node, Java, and Python SDKs
-compatible during migration. AAD binding is applied as `secretId:envId:version` (or
-`workspace:env:key:version`) so a ciphertext moved to another row fails authentication.
+| Prefix | Description |
+| --- | --- |
+| `v1:` | Value encrypted directly with the workspace key |
+| `v2:` | Value encrypted with a per-secret data key, itself wrapped by the workspace key |
 
 ### Authentication and authorization
 
 ```mermaid
 sequenceDiagram
-  autonumber
-  participant U as User or CI
-  participant API as cryptenv-core
-  participant DB as PostgreSQL
-
-  U->>API: POST /api/auth/login (email, password)
-  API->>DB: load user, verify Argon2/BCrypt hash
-  alt password valid and MFA disabled
-    API->>DB: create refresh token (hashed)
-    API-->>U: access JWT (15 min) + refresh token
-  else MFA enabled
-    API-->>U: short-lived MFA challenge token
-    U->>API: POST /api/auth/mfa/verify (TOTP or recovery code)
-    API->>DB: validate code, create refresh token
-    API-->>U: access JWT + refresh token
-  end
-
-  U->>API: GET /api/secrets with Bearer JWT
-  API->>API: verify signature, expiry, revocation denylist
-  API->>DB: resolve workspace membership and role
-  API->>DB: load ciphertext for environment
-  API->>API: decrypt with workspace key
-  API-->>U: plaintext + audit entry
+    participant C as Client
+    participant A as Core API
+    participant DB as PostgreSQL
+    C->>A: POST /api/auth/login
+    A->>DB: Verify password hash (Argon2id/BCrypt) + lockout counter
+    alt MFA enabled
+        A-->>C: mfaRequired + mfaToken
+        C->>A: POST /api/auth/mfa/verify (TOTP code)
+    end
+    A->>DB: Store refresh token (hashed) + issue access JWT (jti)
+    A-->>C: accessToken + refreshToken
+    C->>A: API request with Bearer token
+    A->>A: Validate signature, expiry, jti denylist, RBAC
+    A->>DB: Load workspace membership + permissions
+    A-->>C: Encrypted secret payload
+    C->>C: Decrypt locally with workspace key
 ```
-
-API keys follow the same path but resolve to a scoped, hashed credential, and are rate-limited
-separately. Step-up MFA issues a five-minute token that is required for reveal, delete, rotate, and
-production writes.
 
 ### Email verification
 
 ```mermaid
 sequenceDiagram
-  autonumber
-  participant B as Browser
-  participant API as cryptenv-core
-  participant DB as PostgreSQL
-  participant M as SMTP / MailHog
-
-  B->>API: POST /api/auth/register
-  API->>DB: create user (unverified)
-  API->>DB: upsert hashed 6-digit code (10 min TTL)
-  API->>M: send verification email
-  alt spring.mail.host is empty
-    API->>API: skip send, log warning
-    Note over B: GET /api/auth/email-verification/status<br/>returns mailConfigured=false<br/>and the UI shows a setup warning
-  end
-  B->>API: POST /api/auth/email-verification/verify
-  API->>DB: check hash, TTL, attempts (max 5)
-  API-->>B: verified, sign-in enabled
+    participant C as Client
+    participant A as Core API
+    participant M as Mail Transport
+    C->>A: POST /api/auth/register
+    A->>A: Generate code, store hash (10 min TTL, 5 attempts)
+    A->>M: Send verification email
+    C->>A: POST /api/auth/email-verification/verify
+    A->>A: Match hash, mark verified
 ```
-
-The status endpoint exists so the sign-up UI can warn before a user waits for mail that will never
-arrive. See [Verification email troubleshooting](#verification-email-troubleshooting).
 
 ### Password reset
 
 ```mermaid
 sequenceDiagram
-  autonumber
-  participant U as User
-  participant API as cryptenv-core
-  participant DB as PostgreSQL
-  participant M as Mail transport
-
-  U->>API: POST /api/auth/forgot-password {email}
-  API->>DB: upsert hashed 6-digit reset code (10 min TTL)
-  API->>M: send reset email (SMTP, Brevo or Resend)
-  API-->>U: always 200, no account enumeration
-  U->>API: POST /api/auth/verify-reset-code {email, code}
-  API->>DB: check hash, TTL, attempts
-  API-->>U: single-use resetToken (15 min)
-  U->>API: POST /api/auth/reset-password {resetToken, newPassword}
-  API->>DB: Argon2 hash, revoke sessions and refresh tokens
-  API-->>U: signed out everywhere, can sign in
+    participant C as Client
+    participant A as Core API
+    participant M as Mail Transport
+    C->>A: POST /api/auth/forgot-password
+    A->>M: Send reset code
+    C->>A: POST /api/auth/verify-reset-code
+    A-->>C: Single-use resetToken (15 min)
+    C->>A: POST /api/auth/reset-password
+    A->>A: Update hash, revoke all sessions
 ```
-
-The dashboard exposes the same flow at `/forgot-password`; the CLI uses `cryptenv forgot-password`
-and the extension ships `CryptEnv: Reset Password`.
 
 ### Google sign-in
 
 ```mermaid
 sequenceDiagram
-  autonumber
-  participant B as Browser
-  participant API as cryptenv-core
-  participant G as Google Identity
-
-  B->>API: GET /api/auth/oauth/google/start?redirectUri=...
-  API-->>B: 302 to accounts.google.com (state + PKCE)
-  B->>G: consent
-  G-->>API: GET /api/auth/oauth/google/callback?code&state
-  API->>G: exchange code for tokens
-  API->>API: verify id_token, find or link user
-  API-->>B: 302 to dashboard with one-time exchange code
-  B->>API: POST /api/auth/oauth/google/exchange {code}
-  API-->>B: access + refresh tokens
+    participant D as Dashboard
+    participant A as Core API
+    participant G as Google
+    D->>A: GET /api/auth/oauth/google/authorize?origin=<dashboard>
+    A->>A: Sign state with HMAC-SHA256 (JWT_SECRET)
+    A-->>D: 302 to Google consent (openid email profile, offline)
+    D->>G: User approves
+    G->>A: GET /api/auth/oauth/google/callback?code&state
+    A->>G: Exchange code for tokens, fetch profile
+    A->>A: Match/create user, link OAuthConnection
+    A-->>D: 302 <dashboard>/auth/google/callback#token=…&refreshToken=…
+    D->>D: Store session, redirect to /overview
 ```
 
-Configure `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `GOOGLE_REDIRECT_URI`; the redirect must be
-registered verbatim in Google Console. `CRYPTENV_DASHBOARD_URL` decides where the browser lands
-after the callback, and `CRYPTENV_OAUTH_ALLOWED_ORIGINS` can whitelist extra front-end origins.
+Legacy callback `GET /login/oauth2/code/google` is also served for existing Google Console redirect URIs. `GET /api/auth/oauth/google/status` reports whether sign-in is configured; `GET /api/auth/oauth/google/connections` lists linked connections.
 
 ---
 
-## Data model
-
-```mermaid
-erDiagram
-  USERS ||--o{ WORKSPACE_MEMBERS : joins
-  USERS ||--o{ WORKSPACES : owns
-  WORKSPACES ||--o{ WORKSPACE_MEMBERS : contains
-  WORKSPACES ||--o{ PROJECTS : groups
-  WORKSPACES ||--o{ ENVIRONMENTS : scopes
-  PROJECTS ||--o{ ENVIRONMENTS : contains
-  ENVIRONMENTS ||--o{ SECRETS : holds
-  SECRETS ||--o{ SECRET_VERSIONS : versions
-  SECRETS ||--o{ SECRET_REFERENCES : references
-  WORKSPACES ||--o{ SECRET_BRANCHES : branches
-  SECRET_BRANCHES ||--o{ SECRET_BRANCH_VERSIONS : pins
-  USERS ||--o{ REFRESH_TOKENS : sessions
-  USERS ||--o{ EMAIL_VERIFICATION_TOKENS : verifies
-  USERS ||--o{ AUDIT_LOGS : acts
-  WORKSPACES ||--o{ AUDIT_LOGS : records
-  WORKSPACES ||--o{ PROVIDER_INTEGRATIONS : connects
-  PROVIDER_INTEGRATIONS ||--o{ PROVIDER_SYNC_JOBS : queues
-  PROVIDER_INTEGRATIONS ||--o{ PROVIDER_SYNC_STATE : tracks
-  WORKSPACES ||--o{ APPROVAL_REQUESTS : gates
-  WORKSPACES ||--o{ DRIFT_FINDINGS : detects
-  WORKSPACES ||--o{ LEAK_FINDINGS : detects
-  WORKSPACES ||--o{ SECURITY_INCIDENTS : escalates
-  WORKSPACES ||--o{ ACCESS_REVIEWS : schedules
-  ACCESS_REVIEWS ||--o{ ACCESS_REVIEW_ITEMS : contains
-  USERS ||--o{ JIT_REQUESTS : requests
-  USERS ||--o{ MACHINE_IDENTITIES : operates
-  WORKSPACES ||--o{ WEBHOOK_ENDPOINTS : notifies
-  WEBHOOK_ENDPOINTS ||--o{ WEBHOOK_DELIVERIES : attempts
-
-  USERS {
-    bigint id PK
-    string email UK
-    string username UK
-    string password_hash
-    string role
-    boolean email_verified
-    boolean mfa_enabled
-    boolean account_non_locked
-  }
-
-  WORKSPACES {
-    bigint id PK
-    string name
-    bigint owner_id FK
-    boolean has_encryption_key
-  }
-
-  WORKSPACE_MEMBERS {
-    bigint workspace_id FK
-    bigint user_id FK
-    string role
-  }
-
-  PROJECTS {
-    bigint id PK
-    bigint workspace_id FK
-    string name
-  }
-
-  ENVIRONMENTS {
-    bigint id PK
-    bigint workspace_id FK
-    bigint project_id FK
-    string name
-    string type
-  }
-
-  SECRETS {
-    bigint id PK
-    bigint environment_id FK
-    string key
-    text encrypted_value
-    int current_version
-  }
-
-  SECRET_VERSIONS {
-    bigint id PK
-    bigint secret_id FK
-    int version
-    text encrypted_value
-    bigint created_by
-  }
-
-  PROVIDER_INTEGRATIONS {
-    bigint id PK
-    bigint workspace_id FK
-    string provider
-    text encrypted_token
-    string status
-  }
-
-  PROVIDER_SYNC_JOBS {
-    bigint id PK
-    bigint integration_id FK
-    string status
-    int attempts
-  }
-
-  AUDIT_LOGS {
-    bigint id PK
-    bigint workspace_id FK
-    bigint user_id FK
-    string action
-    string resource
-    timestamp created_at
-  }
-```
-
-Workspace membership is the authorization boundary: a single user can be an owner in one workspace
-and a viewer in another, and roles are resolved per request.
-
----
-
-## Secret lifecycle
+## Secret Lifecycle
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Draft: create
-  Draft --> Active: activate
-  Active --> Rotating: rotation requested or scheduled
-  Rotating --> Active: new version written
-  Rotating --> PendingApproval: approval required
-  PendingApproval --> Active: approver accepts
-  PendingApproval --> Active: approver rejects (unchanged)
-  Active --> Deprecated: superseded
-  Deprecated --> Archived: retention elapsed
-  Active --> PendingDelete: delete requested
-  PendingDelete --> Archived: approved
-  PendingDelete --> Active: rejected
-  Archived --> [*]: purge
+    [*] --> Active: created
+    Active --> Updated: new SecretVersion
+    Updated --> Active
+    Active --> Branched: branch created
+    Branched --> Active: merged/promoted
+    Active --> Rotating: rotation requested
+    Rotating --> Active: rotated (new version)
+    Active --> Expiring: nearing expiry
+    Expiring --> Expired: TTL elapsed
+    Expired --> Rotating: rotated
+    Active --> Revoked: deleted/revoked
+    Revoked --> [*]
 ```
-
-Every transition writes an audit entry, and destructive or production-scoped transitions can require
-step-up MFA plus an approval request depending on workspace policy.
 
 ---
 
-## Rotation and approvals
+## Rotation & Approvals
 
-```mermaid
-sequenceDiagram
-  autonumber
-  participant S as Scheduler or user
-  participant API as cryptenv-core
-  participant AP as ApprovalService
-  participant DB as PostgreSQL
-  participant P as Provider
-
-  S->>API: rotate secret
-  API->>DB: check policy and last rotation
-  alt approval required
-    API->>AP: create approval request (TTL 24 h)
-    AP-->>S: pending
-    Note over AP: approver accepts
-    AP->>API: execute approved action
-  end
-  API->>API: generate or accept new value
-  API->>DB: write new encrypted version
-  API->>P: push to connected provider when configured
-  API->>DB: audit entry + notification + webhook
-  API-->>S: rotated
-```
-
-Rotation never overwrites a value with a placeholder: when no generator is configured the secret is
-marked stale instead, and the dashboard surfaces it under drift and posture views.
+1. A rotation policy (manual or auto) triggers `POST` rotation on a secret.
+2. If approvals are enabled (`CRYPTENV_APPROVALS_ENABLED=true`), an `ApprovalRequest` is created with TTL (`CRYPTENV_APPROVALS_TTL_HOURS`, default 24).
+3. An approver accepts or rejects; a scheduled sweep marks stale requests `EXPIRED`.
+4. On approval, the new value is encrypted, a new `SecretVersion` is stored, audit entries are written, and configured providers/webhooks/notifications are triggered.
+5. Master key rotation re-wraps workspace keys under a new master key through `MasterKeyRotation`.
 
 ---
 
-## Provider integrations and sync
+## Runtime Injection
 
-```mermaid
-stateDiagram-v2
-  [*] --> NotConnected
-  NotConnected --> Connecting: token submitted
-  Connecting --> Connected: token validated and encrypted
-  Connecting --> Failed: validation error
-  Connected --> Queued: manual or scheduled sync
-  Queued --> Syncing: worker picks job
-  Syncing --> Synced: provider accepted changes
-  Syncing --> Retrying: transient error
-  Retrying --> Syncing: backoff elapsed
-  Retrying --> DeadLetter: max attempts exceeded
-  Synced --> Queued: next scheduled sync
-  Connected --> Disconnected: revoke
-  Failed --> Connecting: retry with new token
-  DeadLetter --> Queued: operator requeue
-```
-
-The catalog covers source control (GitHub, GitLab, Bitbucket), deployment (Vercel, Netlify, Railway,
-Fly.io, Render, Heroku), cloud (AWS, Google Cloud, Azure, DigitalOcean, Cloudflare, Supabase,
-PlanetScale), and notifications (Slack, Discord, Teams, PagerDuty, Opsgenie), among others. Tokens are
-encrypted with the master key before storage, and sync jobs are persisted so worker restarts do not
-lose work.
+- **CLI**: `cryptenv run -- <command>` fetches and decrypts secrets for the active workspace/environment, injects them into the child process environment, runs the command and drops the values on exit.
+- **Node SDK**: `await cryptenv.init(); await cryptenv.load()` (or `getAll()` / `get(key)` / `getOrFetch(key, fetcher)`) populates secret access in memory.
+- **Python SDK**: `CryptEnv().load()` loads secrets into `os.environ`.
+- **Java SDK**: `CryptEnvClient.init(); client.get("KEY")`.
+- **Dashboard**: secrets stay masked; explicit preview decrypts client-side only.
 
 ---
 
-## Runtime injection
+## Quick Start
 
-```mermaid
-sequenceDiagram
-  autonumber
-  participant Dev as Developer or CI
-  participant CLI as cryptenv-cli
-  participant API as cryptenv-core
-  participant App as Child process
-
-  Dev->>CLI: cryptenv run --env production -- npm start
-  CLI->>API: authenticate (JWT or API key)
-  API->>API: authorize workspace and environment
-  API->>API: decrypt selected secrets
-  API-->>CLI: plaintext values + metadata
-  CLI->>App: spawn with env injected in memory
-  Note over CLI,App: No .env file is written<br/>Values exist only in process memory
-  App-->>CLI: exit code
-  CLI->>API: write audit entry for the run
-  CLI-->>Dev: propagate exit code
-```
-
-The same contract is available from the SDKs, which can decrypt client-side with the workspace key so
-the server only ever returns ciphertext.
-
----
-
-## Quick start
-
-### Docker (recommended)
+### Docker Compose (recommended)
 
 ```bash
 git clone https://github.com/maheshshinde9100/CryptEnv.git
 cd CryptEnv
+cp .env.example .env
+# Set JWT_SECRET, MASTER_ENCRYPTION_KEY, DB credentials and mail settings
 docker compose up --build
 ```
 
 | Service | URL |
-|---|---|
+| --- | --- |
 | Dashboard | http://localhost:5173 |
-| API | http://localhost:8080/api |
-| MailHog inbox | http://localhost:8025 |
-| PostgreSQL | localhost:5432 (`cryptenv` / `cryptenv_password`) |
+| Core API | http://localhost:8080 |
+| MailHog UI | http://localhost:8025 |
+| PostgreSQL | localhost:5432 (db `cryptenv`, user `cryptenv`, password `cryptenv_password`) |
 
-Compose already sets `SPRING_MAIL_HOST=mailhog` and `SPRING_MAIL_PORT=1025`, so verification emails
-are captured by MailHog instead of being sent. Register an account, open
-http://localhost:8025, and copy the six-digit code from the message.
+To run the dashboard dev server on port 3000 instead, run `npm run dev` inside `cryptenv-dashboard` (CORS allows both 3000 and 5173).
 
-### Manual
+Generate secrets for local development:
 
 ```bash
-# 1. Database and local mail
-docker compose up -d postgres mailhog
-
-# 2. Environment
-cp .env.example .env
-# fill JWT_SECRET and MASTER_ENCRYPTION_KEY, then load it into your shell
-export $(grep -v '^#' .env | xargs)
-
-# 3. Backend
-cd cryptenv-core
-./mvnw spring-boot:run
-
-# 4. Dashboard (new terminal)
-cd cryptenv-dashboard
-npm install
-npm run dev
+openssl rand -base64 32   # JWT_SECRET
+openssl rand -base64 32   # MASTER_ENCRYPTION_KEY
 ```
 
-Generate the two cryptographic values once:
+### Manual setup
 
-```bash
-openssl rand -hex 32     # JWT_SECRET
-openssl rand -base64 32  # MASTER_ENCRYPTION_KEY
-```
-
-The API refuses to start when either value is missing, too short, or not valid Base64 — this is
-intentional, so a deployment cannot silently run with weak keys.
+1. Start PostgreSQL and create the `cryptenv` database.
+2. Copy `cryptenv-core/src/main/resources/application.properties.example` to `application.properties` and fill in values.
+3. Run the backend: `cd cryptenv-core && ./mvnw spring-boot:run` (Flyway applies migrations automatically).
+4. Run the dashboard: `cd cryptenv-dashboard && npm install && npm run dev`.
 
 ---
 
-## Environment variables
+## Environment Variables
 
-| Variable | Required | Purpose |
-|---|---|---|
-| `DB_URL` | yes | JDBC URL, must start with `jdbc:postgresql://` |
-| `DB_USER` | yes | Database user |
-| `DB_PASS` | yes | Database password |
-| `JWT_SECRET` | yes | Signing key, at least 32 characters (`openssl rand -hex 32`) |
-| `MASTER_ENCRYPTION_KEY` | yes | Base64 of at least 32 bytes (`openssl rand -base64 32`) |
-| `PORT` | no | HTTP port, default `8080` |
-| `SPRING_MAIL_HOST` | no* | SMTP host; without it verification email is not delivered |
-| `SPRING_MAIL_PORT` | no* | SMTP port (`1025` MailHog, `587` STARTTLS) |
-| `SPRING_MAIL_USERNAME` / `SPRING_MAIL_PASSWORD` | no* | SMTP credentials for hosted providers |
-| `SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH` | no* | `true` for authenticated SMTP |
-| `SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE` | no* | `true` for STARTTLS |
-| `CRYPTENV_NOTIFICATIONS_FROM` | no | From address, default `no-reply@cryptenv.local` |
-| `CRYPTENV_NOTIFICATIONS_FROM_NAME` | no | Sender display name, default `CryptEnv` |
-| `CRYPTENV_MAIL_PROVIDER` | no | `smtp`, `brevo`, `resend` or `none`; auto-detected when unset |
-| `BREVO_API_KEY` | no | Brevo HTTPS API key; use when the host blocks SMTP ports |
-| `RESEND_API_KEY` | no | Resend HTTPS API key; alternative to Brevo |
-| `CRYPTENV_EMAIL_DNS_CHECK` | no | Validate signup email domains over DNS, default `true` (fails open when DNS is unavailable) |
-| `GOOGLE_CLIENT_ID` | no | Google OAuth 2.0 web client id |
-| `GOOGLE_CLIENT_SECRET` | no | Google OAuth 2.0 web client secret |
-| `GOOGLE_REDIRECT_URI` | no | Must exactly match the Authorized redirect URI in Google Console |
-| `CRYPTENV_DASHBOARD_URL` | no | Dashboard URL that receives the OAuth result, default `http://localhost:3000` |
-| `CRYPTENV_OAUTH_ALLOWED_ORIGINS` | no | Extra origins allowed to receive the OAuth redirect |
-| `CORS_ALLOWED_ORIGINS` | no | Comma-separated dashboard origins |
-| `JWT_EXPIRATION` / `JWT_REFRESH_EXPIRATION` | no | Token lifetimes in milliseconds |
-| `CRYPTENV_FLYWAY_ENABLED` | no | Run migrations at startup, default `true` |
-| `CRYPTENV_ENVELOPE_ENCRYPTION_ENABLED` | no | Wrap per-secret data keys, default `false` |
-| `CRYPTENV_APPROVALS_ENABLED` / `_TTL_HOURS` | no | Approval workflow, default on, 24 h |
-| `CRYPTENV_WEBHOOKS_ENABLED` | no | Outbound webhooks, default `true` |
-| `CRYPTENV_NOTIFICATIONS_ENABLED` | no | In-app and email notifications, default `true` |
-| `CRYPTENV_DRIFT_STALE_DAYS` | no | Days before a secret is considered stale, default `30` |
-| `RATE_LIMIT_ENABLED` / `RATE_LIMIT_TRUST_PROXY` | no | Per-IP limiting; enable trust proxy only behind a known proxy |
+### Core
 
-\* Required for a usable sign-up flow; the application boots without SMTP so that local development
-and API-only deployments remain possible.
+| Variable | Default | Description |
+| --- | --- | --- |
+| `DATABASE_URL` | — | JDBC URL, e.g. `jdbc:postgresql://host:5432/neondb?sslmode=require` |
+| `DATABASE_USERNAME` / `DATABASE_PASSWORD` | — | Database credentials |
+| `JWT_SECRET` | — | HS256 signing key (also keys OAuth state HMAC) |
+| `JWT_EXPIRATION` | `900000` | Access token TTL (ms) |
+| `JWT_REFRESH_EXPIRATION` | `604800000` | Refresh token TTL (ms) |
+| `MASTER_ENCRYPTION_KEY` | — | Server-side root key for wrapping workspace keys; keep stable |
+| `CRYPTENV_ENVELOPE_ENCRYPTION_ENABLED` | `false` | Enable envelope (`v2:`) encryption |
+| `CRYPTENV_USE_PBKDF2` | `false` | Use PBKDF2 as default key derivation |
+| `CRYPTENV_DASHBOARD_URL` | `http://localhost:3000` | Dashboard base URL used in email links and OAuth redirects |
+| `CORS_ALLOWED_ORIGINS` | localhost origins | Comma-separated allowed origins |
+| `CRYPTENV_OAUTH_ALLOWED_ORIGINS` | — | Additional origins allowed as OAuth `origin` parameter |
+| `PORT` | `8080` | HTTP port (Render injects it) |
+| `SPRINGDOC_ENABLED` | `false` | Enable Swagger UI / OpenAPI |
+| `LOG_LEVEL_ROOT`, `LOG_LEVEL_APP`, `LOG_LEVEL_SECURITY`, `LOG_LEVEL_SQL`, `LOG_LEVEL_BINDER` | `INFO` | Logging levels |
 
-Never commit real values. `.env*` is ignored; only `.env.example` is tracked.
+### Mail
 
----
+| Variable | Description |
+| --- | --- |
+| `CRYPTENV_MAIL_PROVIDER` | Force a transport: `smtp`, `brevo`, `resend`, `none` |
+| `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | SMTP settings (MailHog locally: host `localhost` / `mailhog`, port `1025`) |
+| `BREVO_API_KEY`, `MAIL_FROM` | Brevo API or SMTP relay (use port `2525` — 587 is blocked on Render) |
+| `RESEND_API_KEY`, `MAIL_FROM` | Resend transport |
+| `SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_REQUIRED` | Set `true` for TLS SMTP providers |
 
-## Verification email troubleshooting
+Transport selection order: `CRYPTENV_MAIL_PROVIDER` → smtp → brevo → resend → none.
 
-**Symptom:** registration succeeds, but the code never arrives and verification says
-`Invalid or expired verification code`.
+### Google OAuth
 
-**Cause:** no SMTP host is configured, so `JavaMailSender` is not created and the service logs
-`Email verification is pending ... because SMTP is not configured`.
+| Variable | Description |
+| --- | --- |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Google OAuth client credentials |
+| `GOOGLE_REDIRECT_URI` | Must exactly match the Render hostname: `https://<service>.onrender.com/api/auth/oauth/google/callback` |
 
-**Fix, local:**
+### Rate limiting
 
-```bash
-docker compose up -d mailhog
-SPRING_MAIL_HOST=localhost SPRING_MAIL_PORT=1025 ./mvnw spring-boot:run
-```
+| Variable | Default | Description |
+| --- | --- | --- |
+| `RATE_LIMIT_ENABLED` | `true` | Enable token-bucket limiting |
+| `RATE_LIMIT_CAPACITY` / `RATE_LIMIT_REFILL` | `120` | General bucket per minute |
+| `RATE_LIMIT_AUTH_CAPACITY` / `RATE_LIMIT_AUTH_REFILL` | `30` | Auth bucket per minute |
+| `RATE_LIMIT_TRUST_PROXY` | `false` | Trust `X-Forwarded-*` from reverse proxies (Render) |
 
-Open http://localhost:8025 to read the message.
+### Feature toggles
 
-**Fix, hosted:** set `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, `SPRING_MAIL_USERNAME`,
-`SPRING_MAIL_PASSWORD`, and enable auth and STARTTLS. Most providers require an app password rather
-than the account password. If the platform blocks outbound port 587 — Render does — Brevo's relay
-also answers on **2525**, which is usually open: `SPRING_MAIL_PORT=2525`. Alternatively skip SMTP
-entirely and use `CRYPTENV_MAIL_PROVIDER=brevo` with `BREVO_API_KEY`, or
-`CRYPTENV_MAIL_PROVIDER=resend` with `RESEND_API_KEY`; both send over HTTPS. Verify the sender in
-the provider dashboard and put its address in `CRYPTENV_NOTIFICATIONS_FROM`.
+| Variable | Default | Description |
+| --- | --- | --- |
+| `CRYPTENV_APPROVALS_ENABLED` | `true` | Approval-gated actions |
+| `CRYPTENV_APPROVALS_TTL_HOURS` | `24` | Approval expiry |
+| `CRYPTENV_WEBHOOKS_ENABLED` | `true` | Webhook delivery |
+| `CRYPTENV_NOTIFICATIONS_ENABLED` | `true` | In-app/external notifications |
+| `CRYPTENV_AUTOMATIONS_ENABLED` | `true` | Automation rule execution |
+| `CRYPTENV_DRIFT_STALE_DAYS` | `30` | Days before a secret is flagged stale |
+| `CRYPTENV_DRIFT_CRON` | `0 30 3 * * *` | Drift scan schedule |
 
-**Where the values come from:** `cryptenv-core/.env.production` is read at startup by the
-application itself, but only for variables that are **not already set in the real environment**.
-Local runs therefore need nothing else; Render, Railway and Docker do not receive that file
-(gitignored, excluded by `.dockerignore`), so the same keys must be entered in the host's
-environment settings or passed with `docker compose --env-file cryptenv-core/.env.production`.
-`java -jar target/*.jar` must run from `cryptenv-core` for the file to be found.
+### Server & JVM (Docker/Render)
 
-**Reading the startup log:** the API prints the transport it resolved, so a misconfigured mail
-setting is visible immediately:
+| Variable | Default | Description |
+| --- | --- | --- |
+| `JAVA_OPTS` | Image profile | JVM flags; **Render dashboard env overrides Dockerfile ENV** |
+| `DB_POOL_MAX` / `DB_POOL_MIN` | `5` / `1` | Hikari pool sizing |
+| `TOMCAT_THREADS_MAX` / `TOMCAT_THREADS_MIN_SPARE` | `20` / `5` | Tomcat thread limits |
+| `TOMCAT_MAX_CONN` / `TOMCAT_ACCEPT` | `100` / `50` | Tomcat connections |
+| `SERVER_MAX_HTTP_REQUEST_HEADER_SIZE` | `32KB` | Max request header size |
 
-```
-EnvValidation: email transport = SMTP (smtp-relay.brevo.com:2525)
-EnvValidation: mail sender = you@yourdomain.com (SMTP username set)
-EmailSender SMTP target: smtp-relay.brevo.com:2525 (username set, STARTTLS)
-Mail handed to smtp transport for user@example.com (Your CryptEnv verification code)
-```
+### AI copilot
 
-A line such as `Mail delivery via smtp failed ...` names the transport error, and
-`No email transport is configured` means no host and no API key reached the process.
+| Variable | Default | Description |
+| --- | --- | --- |
+| `cryptenv.ollama.url` (property/env) | `http://localhost:11434` | Ollama base URL |
+| Model | `llama2` | Model used by `/api/ai/chat` |
 
-**Fix, hosted OAuth:** Google sign-in needs `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and
-`GOOGLE_REDIRECT_URI`. The redirect URI is
-`<backend>/api/auth/oauth/google/callback` and must be listed verbatim in Google Console →
-APIs & Services → Credentials → OAuth client → Authorized redirect URIs. After the callback the
-backend hands the session to `CRYPTENV_DASHBOARD_URL`; add any additional front-end origins to
-`CRYPTENV_OAUTH_ALLOWED_ORIGINS`.
+### Clients
 
-**Check without sending mail:**
-
-```bash
-curl http://localhost:8080/api/auth/email-verification/status
-# {"mailConfigured":true}
-```
-
-The sign-up UI calls the same endpoint and shows a configuration warning when it returns `false`.
-Codes expire after 10 minutes and allow five attempts; request a new code from the verification
-screen if needed.
+| Client | Variables |
+| --- | --- |
+| Node SDK / CLI | `CRYPTENV_API_URL`, `CRYPTENV_EMAIL`, `CRYPTENV_PASSWORD`, `CRYPTENV_API_KEY`, `CRYPTENV_TOKEN`, `CRYPTENV_WORKSPACE_ID`, `CRYPTENV_MASTER_KEY` (alias `WORKSPACE_ENCRYPTION_KEY`) |
+| Dashboard | `VITE_API_URL` |
 
 ---
 
-## API surface
+## Email Verification, Password Reset & Google Sign-In Troubleshooting
 
-All routes are under `/api`. Authentication is a Bearer JWT or API key unless noted.
-
-| Group | Base path | Highlights |
-|---|---|---|
-| Auth | `/auth` | register, login, refresh, logout, MFA, forgot-password, verify-reset-code, reset-password, email-check |
-| Email verification | `/auth/email-verification` | verify, resend, status (public) |
-| Google OAuth 2.0 | `/auth/oauth/google` | `start`, `callback`, `exchange` (public) |
-| Device code / OAuth | `/auth/device-code`, `/auth/oauth` | CLI login, external identity |
-| Workspaces | `/workspaces` | CRUD, members, keys, invitations |
-| Projects | `/workspaces/{id}/projects` | project grouping |
-| Environments | `/environments` | per-project environments |
-| Secrets | `/secrets` | CRUD, reveal, bulk import/export, references |
-| Versions | `/secrets/{key}/versions` | history and rollback |
-| Lifecycle | `/secrets/{key}/lifecycle` | deprecate, archive, purge |
-| Branches | `/secret-branches` | branch-scoped secret sets |
-| Governance | `/approvals`, `/access-reviews`, `/jit` | approvals, reviews, just-in-time access |
-| Audit | `/audit-logs` | append-only activity trail |
-| Detection | `/drift`, `/leaks`, `/incidents`, `/security-posture` | drift scans, findings, incidents, score |
-| Integrations | `/integrations` | provider catalog, connect, sync, jobs |
-| Automation | `/automations`, `/webhooks`, `/notifications` | rules, deliveries, preferences |
-| SDK support | `/sdk` | ciphertext delivery for client-side decryption |
-| Streaming | `/sse`, `/events` | live updates and outbox events |
-| Operations | `/health`, `/master-key-rotation` | health probe, key rotation |
-
-Interactive docs are available at `/swagger-ui/index.html` when `SPRINGDOC_ENABLED=true`.
+- **No verification email arrives** — check the startup logs for the selected mail transport. If no transport is configured the backend logs the verification code instead of sending mail (dev fallback). On Render free instances, outbound SMTP port 587 is blocked: use Brevo SMTP relay on port **2525**, or the Brevo/Resend HTTP APIs.
+- **`.env.production` loading** — `cryptenv-core/.env.production` is loaded at startup when present; environment variables already set by the host (Render) take precedence. `.env.production` is gitignored and must never be committed.
+- **Email link points to the wrong host** — set `CRYPTENV_DASHBOARD_URL` to the deployed dashboard URL; reset links are built as `<CRYPTENV_DASHBOARD_URL>/forgot-password`.
+- **Google sign-in fails with `redirect_uri_mismatch`** — the Google Console authorized redirect URI must exactly match `GOOGLE_REDIRECT_URI`, e.g. `https://<service>.onrender.com/api/auth/oauth/google/callback`. The legacy path `/login/oauth2/code/google` also works.
+- **Google sign-in redirects to the wrong dashboard origin** — pass a valid `origin` to `/api/auth/oauth/google/authorize`; it must be in `CORS_ALLOWED_ORIGINS` or `CRYPTENV_OAUTH_ALLOWED_ORIGINS`.
+- **401 after long idle** — access tokens expire in 15 minutes by default; refresh with `POST /api/auth/refresh` or raise `JWT_EXPIRATION`.
 
 ---
 
-## Repository layout
+## API Surface
+
+Base URL: `http://localhost:8080` (local) or your deployed host.
+
+| Area | Endpoints |
+| --- | --- |
+| Health | `GET /health`, `GET /api/health` |
+| Auth | `POST /api/auth/register`, `/login`, `/refresh`, `/logout`, `GET /me`, `POST /api-key/regenerate`, `/forgot-password`, `/verify-reset-code`, `/email-check`, `/reset-password`, `/mfa/setup`, `/mfa/enable`, `/mfa/disable`, `/mfa/verify`, `/mfa/step-up`, `/mfa/step-up/verify` |
+| Email verification | `POST /api/auth/email-verification/verify`, `POST /api/auth/email-verification/resend`, `GET /api/auth/email-verification/status` |
+| Google OAuth | `GET /api/auth/oauth/google/status`, `/api/auth/oauth/google/authorize`, `/api/auth/oauth/google/callback`, `/api/auth/oauth/google/connections`; legacy `GET /login/oauth2/code/google` |
+| Device code | `POST /api/auth/device-code/request`, `/approve`, `/poll` |
+| SDK | `POST /api/sdk/login`, `GET /api/sdk/secrets/encrypted`, `GET /api/sdk/secrets/{key}`, `GET /api/sdk/secrets/encrypted/{key}`, `GET /api/sdk/workspaces/{workspaceId}/encrypted-secrets-map` |
+| Workspaces | `/api/workspaces` — CRUD, members, invitations; `/api/workspaces/{workspaceId}/projects`; `/api/environments` |
+| Secrets | `/api/secrets` — CRUD, rotation, import/export; `/api/secrets/{key}/versions`; `/api/secrets/{key}/lifecycle`; `/api/secret-branches` |
+| Governance | `/api/approvals`, `/api/jit`, `/api/access-reviews`, `/api/master-key-rotation` |
+| Audit & events | `/api/audit-logs`, `/api/events`, SSE stream (`/api/sse`) |
+| Detection | `/api/drift`, `/api/leaks`, `/api/incidents`, `/api/security-posture` |
+| Automation | `/api/automations`, `/api/webhooks`, `/api/notifications` |
+| Integrations | `/api/integrations` — catalog, connect, sync jobs |
+| AI copilot | `POST /api/ai/chat`, `GET /api/ai/status` |
+
+Full OpenAPI docs are served at `/swagger-ui` when `SPRINGDOC_ENABLED=true`.
+
+---
+
+## Repository Layout
 
 ```
 CryptEnv/
-├── cryptenv-core/         Spring Boot API, Flyway migrations, Dockerfile
-├── cryptenv-dashboard/    React (Vite + Tailwind) dashboard, landing page, docs
-├── cryptenv-cli/          Command-line client, runtime injection
-├── cryptenv-vscode/       VS Code extension — Secrets Explorer
-├── cryptenv-sdk/
-│   ├── node/              npm package with optional client-side decryption
-│   ├── java/              Maven Central artifact
-│   └── python/            Python client
-├── docs/assets/           README imagery
-├── docker-compose.yml     Local PostgreSQL, MailHog, API, dashboard
-└── .env.example           Environment template (placeholders only)
+├── cryptenv-core/          Spring Boot 3.2 backend (Java 17)
+│   ├── src/main/java/com/maheshshinde/CryptEnv/
+│   │   ├── controller/     REST controllers (31)
+│   │   ├── service/        Business logic, crypto, auth, sync
+│   │   ├── model/          JPA entities
+│   │   ├── repository/     Spring Data repositories (41)
+│   │   ├── provider/       51-provider catalog + native adapters
+│   │   ├── security/       JWT, rate limiting, headers, RBAC
+│   │   └── config/         Properties and wiring
+│   ├── src/main/resources/db/migration/   Flyway migrations (54 files, schema V56)
+│   ├── Dockerfile          GraalVM 17 JIT runtime + tuned JVM profile
+│   └── pom.xml
+├── cryptenv-dashboard/     React 18 + Vite + Tailwind dashboard
+│   └── src/assets/integrations/  Local brand SVGs (54)
+├── cryptenv-cli/           Node CLI (`cryptenv`)
+├── cryptenv-sdk/           Node SDK, Java SDK, Python SDK
+├── vscode-extension/       VS Code extension
+├── docker-compose.yml
+├── docs/assets/
+└── README.md
 ```
-
-### Dashboard routes
-
-| Route | Purpose |
-|---|---|
-| `/` | Landing page |
-| `/overview` | Workspace overview and activity |
-| `/workspace` | Workspace and project management |
-| `/secrets`, `/secrets/:key/history` | Vault, editor, version history |
-| `/members` | Membership and invitations |
-| `/integrations` | Provider catalog and sync status |
-| `/rotation`, `/drift`, `/security-health` | Rotation queue, drift, posture |
-| `/access-requests`, `/access-reviews`, `/incidents`, `/leaks` | Governance and detection |
-| `/audit`, `/notifications`, `/settings` | Audit trail, preferences, account |
-| `/docs/*` | In-app documentation |
 
 ---
 
-## Build and test
+## Build & Test
 
 ```bash
 # Backend
 cd cryptenv-core
-./mvnw clean verify
+./mvnw test
+./mvnw package
 
 # Dashboard
 cd cryptenv-dashboard
-npm ci
+npm install
 npm run lint
 npm run build
 
-# CLI and Node SDK
-cd cryptenv-cli && npm ci && npm test
-cd cryptenv-sdk/node && npm ci && npm test
-
-# Java SDK
-cd cryptenv-sdk/java && ./mvnw test
-
-# Python SDK
-cd cryptenv-sdk/python && pip install -e ".[test]" && pytest
+# CLI
+cd cryptenv-cli
+npm install
 ```
 
-Flyway migrations are numbered `V1`–`V55` and run automatically when `CRYPTENV_FLYWAY_ENABLED=true`.
-JPA runs with `ddl-auto=validate`, so a schema drift fails startup instead of silently altering
-tables.
+Flyway migrations: 54 migration files, current schema version **V56** (`V56__Password_Reset_Attempts.sql`). Hibernate runs with `ddl-auto=validate`.
 
 ---
 
 ## Deployment
 
-1. Provision PostgreSQL and set `DB_URL`, `DB_USER`, `DB_PASS`.
-2. Generate `JWT_SECRET` and `MASTER_ENCRYPTION_KEY`; store them as host environment variables.
-3. Configure SMTP so registration can complete.
-4. Deploy `cryptenv-core` (the included Dockerfile builds a Java 17 runtime image).
-5. Deploy `cryptenv-dashboard` with `VITE_API_URL` pointing at the API and add its origin to
-   `CORS_ALLOWED_ORIGINS`.
-6. Rotate the master key only through `/api/master-key-rotation`, then re-set each workspace key.
+### Backend on Render (Docker)
 
-The backend does not ship hardcoded fallbacks for secrets; a misconfigured deployment fails fast with
-a list of missing variables rather than starting insecurely.
+1. Create a **Web Service** pointing at this repo, root directory `cryptenv-core`, runtime **Docker**. Render deploys the `main` branch.
+2. Add the environment variables from the sections above (database URL with `sslmode=require`, `JWT_SECRET`, `MASTER_ENCRYPTION_KEY`, mail, Google OAuth, `RATE_LIMIT_TRUST_PROXY=true`, `CRYPTENV_DASHBOARD_URL` = Vercel URL).
+3. Do not commit `.env.production`; configure everything in the Render dashboard.
+4. Health check path: `/health` (or `/api/health`). Render provides `PORT`; the entrypoint binds `--server.port=$PORT`.
+
+**JVM memory profile** — the Dockerfile runs GraalVM Community 17 (JIT mode) with absolute limits sized for a 512 MB instance:
+
+```
+-Xms64m -Xmx224m -XX:MaxRAM=512m -XX:MaxMetaspaceSize=128m -XX:ReservedCodeCacheSize=24m
+-XX:MaxDirectMemorySize=8m -XX:+UseSerialGC -XX:ActiveProcessorCount=1 -XX:TieredStopAtLevel=1
+-XX:CICompilerCount=2 -XX:-UsePerfData -XX:+ExitOnOutOfMemoryError -Xss512k
+```
+
+- If `JAVA_OPTS` is set in the Render dashboard, it **overrides** the image default — either remove it or set it to this same profile.
+- `-XX:+PrintCommandLineFlags` prints the resolved `InitialHeapSize`/`MaxHeapSize` in the deploy log so you can confirm the profile was applied.
+- Local verification: cold start in ~45 s, heap committed ~159 MB, working set ~290 MB.
+- If the service still restarts on the free 512 MB / 0.1 CPU instance, upgrade to Starter (2 GB).
+- Startup on 0.1 CPU takes 45–80 s; keep the health check timeout above 60 s.
+
+### Vercel (Dashboard)
+
+1. Import the repo, set root directory to `cryptenv-dashboard`, framework preset **Vite**.
+2. Set `VITE_API_URL` to the Render service URL.
+3. Add the Vercel origin to `CORS_ALLOWED_ORIGINS` and `CRYPTENV_OAUTH_ALLOWED_ORIGINS`, and set `CRYPTENV_DASHBOARD_URL` on Render.
+
+---
+
+## Known Limitations
+
+- **AI copilot** is API-only (`/api/ai/chat`, `/api/ai/status`) and requires a reachable Ollama instance; the dashboard has no copilot screen.
+- **WebAuthn / passkeys** are not implemented; MFA is TOTP with recovery codes.
+- **Machine identity, workload keys and OIDC federated identities** exist as backend models/services without dedicated dashboard management.
+- **Native secret push** exists for GitHub Actions, GitLab, GitLab Self-Managed, Bitbucket, Vercel and Cloudflare; the other catalog providers store encrypted credentials for workflows/notifications rather than pushing secrets.
 
 ---
 
 ## License
 
-Apache License 2.0 — see [LICENSE](LICENSE).
-
----
+Licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE).
 
 ## Developer
 
-**Mahesh Shinde** — creator of CryptEnv (Spring Boot, React, CLI, VS Code, Java, Node and Python SDKs).
+**Mahesh Shinde**
 
-| | |
-|---|---|
-| Portfolio | [maheshshinde-dev.vercel.app](https://maheshshinde-dev.vercel.app) |
-| LinkedIn | [linkedin.com/in/maheshshinde9100](https://linkedin.com/in/maheshshinde9100) |
-| GitHub | [github.com/maheshshinde9100](https://github.com/maheshshinde9100) |
-| Email | [maheshshinde9100@gmail.com](mailto:maheshshinde9100@gmail.com) |
-| npm — CLI | [cryptenv-cli](https://www.npmjs.com/package/cryptenv-cli) |
-| npm — SDK | [cryptenv-sdk](https://www.npmjs.com/package/cryptenv-sdk) |
-| Maven Central | [cryptenv-sdk (Java)](https://central.sonatype.com/artifact/io.github.maheshshinde9100/cryptenv-sdk) |
-| VS Code | [maheshshinde9100.cryptenv](https://marketplace.visualstudio.com/items?itemName=maheshshinde9100.cryptenv) |
-| Dashboard | [cryptenv-dashboard.vercel.app](https://cryptenv-dashboard.vercel.app/) |
-| Repository | [github.com/maheshshinde9100/CryptEnv](https://github.com/maheshshinde9100/CryptEnv) |
+- GitHub: [@maheshshinde9100](https://github.com/maheshshinde9100)
+- npm: [cryptenv-cli](https://www.npmjs.com/package/cryptenv-cli) · [cryptenv-sdk](https://www.npmjs.com/package/cryptenv-sdk)
